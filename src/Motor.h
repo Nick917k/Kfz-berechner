@@ -1,19 +1,18 @@
-#ifndef MOTOR_H
-#define MOTOR_H
+#pragma once
 
-#include <stdint.h>
+#include <cstdint>
 
 class Motor {
 public:
-    Motor();
-    void hubBohrungsVH(double d, double s);
-    double Kolbenflaeche(double d);
-    void VH(double a, double h,uint16_t z);
-    void Bohrung(double VH,double s, uint16_t z);
+    Motor() = default;
+
     void motorMenu();
-    void hub(double VH, double d, uint16_t z);
+
+    double hubBohrungsVerhaeltnis(double hub, double bohrung) const;
+    double kolbenflaeche(double bohrung) const;
+    double hubraum(double bohrung, double hub, std::uint16_t zylinder) const;
+    double bohrung(double hubraum, double hub, std::uint16_t zylinder) const;
+    double hub(double hubraum, double bohrung, std::uint16_t zylinder) const;
+    double hubAusVerhaeltnis(double verhaeltnis, double bohrung) const;
+    double bohrungAusVerhaeltnis(double verhaeltnis, double hub) const;
 };
-
-#endif
-
-// TODO ....

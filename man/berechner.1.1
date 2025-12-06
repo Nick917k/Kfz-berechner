@@ -1,0 +1,165 @@
+.TH BERECHNER 1 "September 2024" "berechner" "Benutzerbefehle"
+.SH NAME
+berechner \- interaktives und skriptbares Werkzeug zur Berechnung technischer Kennwerte
+.SH SYNOPSIS
+.B berechner
+.br
+.B berechner
+.I modul operation
+.RI [ --argument " wert" " ..." ]
+.SH BESCHREIBUNG
+.B berechner
+ist ein textbasiertes Hilfsprogramm, das beim Berechnen grundlegender Kennwerte
+von Verbrennungsmotoren, Bremsanlagen (Klemmkraft, Bremsmoment, Bremskraftverstaerker)
+sowie zentraler elektrotechnischer Groessen unterstuetzt.
+Ohne Argumente startet ein interaktives Menue, optional lassen sich einzelne
+Berechnungen direkt ueber die Kommandozeile anstossen.
+.PP
+Im interaktiven Modus fuehrt das Programm Schritt fuer Schritt durch die
+Dateneingabe. Ungueltige Eingaben werden abgefangen, sodass nur positive Werte in
+Berechnungen eingehen.
+.SH MENUEPUNKTE
+.TP
+.B Motor
+Berechnet Hub/Bohrungs-Verhaeltnis, Hubraum, Bohrung oder Hub eines Motors auf
+Basis der jeweils benoetigten Parameter (Bohrung, Hub, Zylinderanzahl, Hubraum).
+.TP
+.B Bremsen
+Berechnet Klemmkraft, Bremsdruck, Kolbendimensionen und Bremsmoment wahlweise in
+verschiedenen Umstellungen sowie Druck- und Pedalkraftbeziehungen unter Einbezug
+des Bremskraftverstaerkers.
+.TP
+.B Elektro
+Stellt zentrale Formeln der Elektrotechnik bereit: Spannung (U = R * I), Strom
+(I = U / R), Widerstand (R = U / I), Leistung (P = U * I), Spannungsteiler
+(belastet und unbelastet), Transformator-Gleichungen (U2/U1 = N2/N1,
+I2/I1 = N1/N2) sowie einfache Transistorberechnungen (Ic, Ib, Rb).
+.SH KOMMANDOZEILE
+Der Kommandozeilenmodus erwartet zuerst das Modul und danach die Operation.
+Argumente werden als Paare
+.BR --schluessel " wert"
+uebergeben. Die meisten Parameter besitzen Kurzformen mit einfachem Bindestrich
+(z.B. --spannung oder -sa).
+.PP
+Motor-Operationen:
+.RS
+.TP
+.B hubverhaeltnis
+Parameter: --hub (-hu), --bohrung (-bo) (in Millimeter)
+.TP
+.B hub_aus_verhaeltnis
+Parameter: --verhaeltnis (-hv), --bohrung (-bo) (Millimeter)
+.TP
+.B bohrung_aus_verhaeltnis
+Parameter: --verhaeltnis (-hv), --hub (-hu) (Millimeter)
+.TP
+.B hubraum
+Parameter: --bohrung (-bo) mm, --hub (-hu) mm, --zylinder (-zy) (Anzahl)
+.TP
+.B bohrung
+Parameter: --hubraum (-hr) cm^3, --hub (-hu) mm, --zylinder (-zy) (Anzahl)
+.TP
+.B hub
+Parameter: --hubraum (-hr) cm^3, --bohrung (-bo) mm, --zylinder (-zy) (Anzahl)
+.RE
+.PP
+Elektro-Operationen:
+.RS
+.TP
+.B spannung
+Parameter: --strom (-st) (Ampere), --widerstand (-wi) (Ohm)
+.TP
+.B strom
+Parameter: --spannung (-sa) (Volt), --widerstand (-wi) (Ohm)
+.TP
+.B widerstand
+Parameter: --spannung (-sa) (Volt), --strom (-st) (Ampere)
+.TP
+.B leistung
+Parameter: --spannung (-sa) (Volt), --strom (-st) (Ampere)
+.TP
+.B spannung_aus_leistung
+Parameter: --leistung (-le) (Watt), --strom (-st) (Ampere)
+.TP
+.B strom_aus_leistung
+Parameter: --leistung (-le) (Watt), --spannung (-sa) (Volt)
+.TP
+.B spannungsteiler_unbelastet
+Parameter: --eingang (-ei) (Volt), --r_oben (-r1) (Ohm), --r_unten (-r2) (Ohm)
+.TP
+.B spannungsteiler_belastet
+Parameter: --eingang (-ei) (Volt), --r_oben (-r1) (Ohm), --r_unten (-r2) (Ohm), --last (-la) (Ohm)
+.TP
+.B trafo_spannung
+Parameter: --u1 (-u1) (Volt), --n1 (-n1) (Windungen), --n2 (-n2) (Windungen)
+.TP
+.B trafo_strom
+Parameter: --i1 (-i1) (Ampere), --n1 (-n1) (Windungen), --n2 (-n2) (Windungen)
+.TP
+.B transistor_ic
+Parameter: --ib (-ib) (Ampere), --beta (-bt) (Stromverstaerkung)
+.TP
+.B transistor_ib
+Parameter: --ic (-ic) (Ampere), --beta (-bt) (Stromverstaerkung)
+.TP
+.B transistor_rb
+Parameter: --u_v (-uv) (Volt), --ib (-ib) (Ampere), --u_be (-ub) (Volt)
+.RE
+.PP
+Bremsen-Operationen:
+.RS
+.TP
+.B kolbenkraft
+Parameter: --druck (-dr) (bar), --kolben_durchmesser (-kd) (mm), --kolbenanzahl (-ka) (Anzahl)
+.TP
+.B bremsmoment
+Parameter: --klemmkraft (-kk) (N), --reibwert (-rw) (dimensionslos), --radius (-ra) (mm)
+.TP
+.B druck_fuer_klemmkraft
+Parameter: --klemmkraft (-kk) (N), --kolben_durchmesser (-kd) (mm), --kolbenanzahl (-ka) (Anzahl)
+.TP
+.B kolben_durchmesser_fuer_klemmkraft
+Parameter: --klemmkraft (-kk) (N), --druck (-dr) (bar), --kolbenanzahl (-ka) (Anzahl)
+.TP
+.B klemmkraft_fuer_moment
+Parameter: --moment (-mo) (Nm), --reibwert (-rw) (dimensionslos), --radius (-ra) (mm)
+.TP
+.B reibwert_fuer_moment
+Parameter: --moment (-mo) (Nm), --klemmkraft (-kk) (N), --radius (-ra) (mm)
+.TP
+.B radius_fuer_moment
+Parameter: --moment (-mo) (Nm), --klemmkraft (-kk) (N), --reibwert (-rw) (dimensionslos)
+.TP
+.B druck_aus_pedalkraft
+Parameter: --pedalkraft (-pk) (N), --pedaluebersetzung (-pu), --hbz_durchmesser (-hbz) (mm), --verstaerkung (-ve)
+.TP
+.B pedalkraft_fuer_druck
+Parameter: --druck (-dr) (bar), --pedaluebersetzung (-pu), --hbz_durchmesser (-hbz) (mm), --verstaerkung (-ve)
+.TP
+.B pedaluebersetzung_fuer_druck
+Parameter: --druck (-dr) (bar), --pedalkraft (-pk) (N), --hbz_durchmesser (-hbz) (mm), --verstaerkung (-ve)
+.TP
+.B verstaerkung_fuer_druck
+Parameter: --druck (-dr) (bar), --pedalkraft (-pk) (N), --pedaluebersetzung (-pu), --hbz_durchmesser (-hbz) (mm)
+.TP
+.B hbz_durchmesser_fuer_druck
+Parameter: --druck (-dr) (bar), --pedalkraft (-pk) (N), --pedaluebersetzung (-pu), --verstaerkung (-ve)
+.RE
+.SH BEDIENUNG
+Im interaktiven Modus werden Menuepunkte ueber die angezeigten Zahlen gewaehlt
+und mit der Eingabetaste bestaetigt. Strg+C beendet das Programm vorzeitig.
+.SH DATEIEN
+.TP
+.I bin/berechner_linux64
+Standard-Build fuer 64-Bit-Linux-Systeme.
+.TP
+.I bin/berechner_linux32
+Optionaler 32-Bit-Build (falls die Toolchain verfuegbar ist).
+.TP
+.I bin/berechner_win64.exe
+Optionaler Windows-Build fuer 64 Bit.
+.TP
+.I bin/berechner_win32.exe
+Optionaler Windows-Build fuer 32 Bit.
+.SH AUTOR
+Erstellt und optimiert von Nick und Mitwirkenden.

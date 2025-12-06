@@ -1,180 +1,155 @@
-#include <iostream>
-#include <limits>
-#include <iomanip>
-#include <cmath>
 #include "Motor.h"
-#include <stdint.h>
+#include "ConsoleIO.h"
 
-using namespace std;
-const double PI = 3.14159265358979323846;
+#include <cmath>
+#include <cstdint>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
-Motor::Motor(){}
-
-void Motor::hubBohrungsVH(double s, double d) {
-    if (d == 0) {
-        cout << "Division durch Null ist nicht moeglich.\n";
-    }
-    else {
-        double ergebnis = s / d;
-        cout << "\n" << ergebnis << "\n";
-    }
+namespace {
+constexpr double kPi = 3.14159265358979323846;
 }
 
-double Motor::Kolbenflaeche(double d) {
-    if (d == 0){
-        cout << "Division durch Null ist nicht moeglich.\n";
-        return 0;
+double Motor::hubBohrungsVerhaeltnis(double hub, double bohrung) const {
+    if (hub <= 0.0 || bohrung <= 0.0) {
+        throw std::invalid_argument("Hub und Bohrung muessen groesser als 0 sein.");
     }
-    else {
-        double r = d / 2;
-        return PI * r * r;
-    }
+
+    return hub / bohrung;
 }
 
-void Motor::VH(double a, double h, uint16_t z) {
-    if (a > 0 && h > 0 && z > 0) {
-        double ergebnis = (a * h * z) / 1000;
-        cout << "\nDer Hubraum betraegt " << fixed << setprecision(4) << ergebnis << " Kubikzentimeter (cm³).\n";
+double Motor::kolbenflaeche(double bohrung) const {
+    if (bohrung <= 0.0) {
+        throw std::invalid_argument("Bohrung muss groesser als 0 sein.");
     }
-    else {
-        cout << "Fehler eine Variable war Null oder negativ.\n";
-    }
+
+    double radius = bohrung / 2.0;
+    return kPi * radius * radius;
 }
 
-void Motor::Bohrung(double VH, double s, uint16_t z) {
-    if (VH > 0 && s > 0 && z > 0) {
-        double ergebnis = sqrt((4 * VH * 1000) / (PI * s * z));
-        cout << "\nDie Bohrung betraegt " << fixed << setprecision(4) << ergebnis << " mm.\n";
+double Motor::hubraum(double bohrung, double hub, std::uint16_t zylinder) const {
+    if (bohrung <= 0.0 || hub <= 0.0 || zylinder == 0) {
+        throw std::invalid_argument("Bohrung, Hub und Zylinderanzahl muessen groesser als 0 sein.");
     }
-    else {
-        cout << "Fehler eine Variable war Null oder negativ.\n";
-    }
+
+    double kolben = kolbenflaeche(bohrung);
+    return (kolben * hub * static_cast<double>(zylinder)) / 1000.0;
 }
 
-void Motor::hub(double VH, double d, uint16_t z){
-     if (VH > 0 && d > 0 && z > 0){
-        double ergebnis = (4 * 1000 * VH)/(PI * d * d *z );
-        cout << "\n Der Hub beträgt " << fixed << setprecision(4) << ergebnis << "mm.\n";
-     } 
-     else{
-                cout << "Fehler eine Variable war Null oder negativ.\n";
-     }
+double Motor::bohrung(double hubraumWert, double hub, std::uint16_t zylinder) const {
+    if (hubraumWert <= 0.0 || hub <= 0.0 || zylinder == 0) {
+        throw std::invalid_argument("Hubraum, Hub und Zylinderanzahl muessen groesser als 0 sein.");
+    }
 
+    double numerator = 4.0 * hubraumWert * 1000.0;
+    double denominator = kPi * hub * static_cast<double>(zylinder);
+    return std::sqrt(numerator / denominator);
 }
+
+double Motor::hub(double hubraumWert, double bohrung, std::uint16_t zylinder) const {
+    if (hubraumWert <= 0.0 || bohrung <= 0.0 || zylinder == 0) {
+        throw std::invalid_argument("Hubraum, Bohrung und Zylinderanzahl muessen groesser als 0 sein.");
+    }
+
+    double denominator = kPi * bohrung * bohrung * static_cast<double>(zylinder);
+    return (4.0 * 1000.0 * hubraumWert) / denominator;
+}
+
+double Motor::hubAusVerhaeltnis(double verhaeltnis, double bohrung) const {
+    if (verhaeltnis <= 0.0) {
+        throw std::invalid_argument("Verhaeltnis muss groesser als 0 sein.");
+    }
+    if (bohrung <= 0.0) {
+        throw std::invalid_argument("Bohrung muss groesser als 0 sein.");
+    }
+
+    return verhaeltnis * bohrung;
+}
+
+double Motor::bohrungAusVerhaeltnis(double verhaeltnis, double hub) const {
+    if (verhaeltnis <= 0.0) {
+        throw std::invalid_argument("Verhaeltnis muss groesser als 0 sein.");
+    }
+    if (hub <= 0.0) {
+        throw std::invalid_argument("Hub muss groesser als 0 sein.");
+    }
+
+    return hub / verhaeltnis;
+}
+
 void Motor::motorMenu() {
-    int motorMenuAuswahl;
+    const std::vector<std::string> options = {
+        "Hub/Bohrungs-Verhaeltnis",
+        "Hub aus Verhaeltnis",
+        "Bohrung aus Verhaeltnis",
+        "Hubraum",
+        "Bohrung",
+        "Hub",
+        "Zurueck zum Hauptmenu"
+    };
 
-    while (true) {
-        cout << "\n Motor-Menu\n";
-        cout << "1.Hub/Bohrungs-verhaeltnis\n";
-        cout << "2.Hubraum\n";
-        cout << "3. Zurück zum Hauptmenu\n";
-        cout << "Bitte Auswahl treffen: ";
+    bool keepRunning = true;
+    while (keepRunning) {
+        int selection = console::promptMenuSelection("Motor-Menu", options);
 
-        if (!(cin >> motorMenuAuswahl)) {
-            cout << "Ungueltige Auswahl!\n";
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n'); // lösche vom eigabestream
-            continue;
-        }
-
-        switch (motorMenuAuswahl) {
-        case 1:
-        {
-            double s, d;
-            cout << "\n Bitte geben Sie den Zylinderdurchmesser in mm ein: ";
-            cin >> s;
-            cout << "Bitte geben Sie den Hub in mm ein: ";
-            cin >> d;
-            this->hubBohrungsVH(s, d);
-            break;
-        }
-case 2:
-            cout << "\n1.VH\n";
-            cout << "2.Vh\n";
-            cout << "3.Bohrung(d)\n";
-            cout << "4 Hub(s)\n";
-            cout << "5. Zurueck zum Hauptmenu\n";
-            cout << "Bitte Auswahl treffen: ";
-            if (!(cin >> motorMenuAuswahl)) {
-                cout << "Ungueltige Auswahl!\n";
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n'); // igabestream lösche
-                continue;
-            }
-            switch (motorMenuAuswahl)
-            {
-            case 1:
-            {
-                double d,h;
-                uint16_t z;
-                cout << "\nBitte geben Sie den Zylinderdurchmesser in mm ein: ";
-                cin >> d;
-                double flaeche = this->Kolbenflaeche(d);
-                if (d !=0) {
-                    cout << "Bitte geben sie den hub in mm ein: ";
-                    cin >> h;
-                    cout << "Bitte Zylinedr anzahl angeben: ";
-                    cin >> z;
-                    this->VH(flaeche, h, z);
-
-                }
+        try {
+            switch (selection) {
+            case 1: {
+                double bohrungWert = console::promptPositiveDouble("\nBitte geben Sie die Bohrung in mm ein: ");
+                double hubWert = console::promptPositiveDouble("Bitte geben Sie den Hub in mm ein: ");
+                double verhaeltnis = hubBohrungsVerhaeltnis(hubWert, bohrungWert);
+                console::printWithPrecision("Das Hub/Bohrungs-Verhaeltnis betraegt", verhaeltnis, "");
                 break;
             }
-
-            case 2:
-            {
-                double d, h;
-                cout << "\nBitte geben Sie den Zylinderdurchmesser in mm ein: ";
-                cin >> d;
-                double flaeche = Kolbenflaeche(d);
-                if (d != 0) {
-                    cout << "Bitte geben sie den hub in mm ein: ";
-                    cin >> h;
-                    this->VH(flaeche, h, (uint16_t)1);
-                }
-            }
-            case 3:
-            {
-                double VH, s;
-                uint16_t t;
-                cout << "\nbitte geben sie den Hubraum in cm³ ein:";
-                cin >> VH;
-                cout << "bitte geben sie den Hub in mm ein:";
-                cin >> s;
-                cout << "Bitte geben Sie die zylinderanzahl an:";
-                cin >> t;
-                this->Bohrung(VH,s,t);
+            case 2: {
+                double verhaeltnis = console::promptPositiveDouble("\nBitte geben Sie das Hub/Bohrungs-Verhaeltnis ein: ");
+                double bohrungWert = console::promptPositiveDouble("Bitte geben Sie die Bohrung in mm ein: ");
+                double hubWert = hubAusVerhaeltnis(verhaeltnis, bohrungWert);
+                console::printWithPrecision("Der Hub betraegt", hubWert, "mm");
                 break;
-
             }
-            case 4:
-            {
-                double VH, d;
-                uint16_t z;
-                cout << "\nbitte geben sie den Hubraum in cm³ ein:";
-                cin >> VH;
-                cout << "bitte geben sie die Bohrung in mm ein:";
-                cin >> d;
-                cout << "Bitte geben Sie die zylinderanzahl an:";
-                cin >> z;
-                this->hub(VH,d,z);
+            case 3: {
+                double verhaeltnis = console::promptPositiveDouble("\nBitte geben Sie das Hub/Bohrungs-Verhaeltnis ein: ");
+                double hubWert = console::promptPositiveDouble("Bitte geben Sie den Hub in mm ein: ");
+                double bohrungWert = bohrungAusVerhaeltnis(verhaeltnis, hubWert);
+                console::printWithPrecision("Die Bohrung betraegt", bohrungWert, "mm");
                 break;
-
             }
-            case 5:
-                return;
+            case 4: {
+                double bohrungWert = console::promptPositiveDouble("\nBitte geben Sie die Bohrung in mm ein: ");
+                double hubWert = console::promptPositiveDouble("Bitte geben Sie den Hub in mm ein: ");
+                std::uint16_t zylinder = console::promptPositiveUint16("Bitte geben Sie die Zylinderanzahl ein: ");
+                double hubraumWert = hubraum(bohrungWert, hubWert, zylinder);
+                console::printWithPrecision("Der Hubraum betraegt", hubraumWert, "cm^3");
+                break;
+            }
+            case 5: {
+                double hubraumWert = console::promptPositiveDouble("\nBitte geben Sie den Hubraum in cm^3 ein: ");
+                double hubWert = console::promptPositiveDouble("Bitte geben Sie den Hub in mm ein: ");
+                std::uint16_t zylinder = console::promptPositiveUint16("Bitte geben Sie die Zylinderanzahl ein: ");
+                double bohrungWert = bohrung(hubraumWert, hubWert, zylinder);
+                console::printWithPrecision("Die Bohrung betraegt", bohrungWert, "mm");
+                break;
+            }
+            case 6: {
+                double hubraumWert = console::promptPositiveDouble("\nBitte geben Sie den Hubraum in cm^3 ein: ");
+                double bohrungWert = console::promptPositiveDouble("Bitte geben Sie die Bohrung in mm ein: ");
+                std::uint16_t zylinder = console::promptPositiveUint16("Bitte geben Sie die Zylinderanzahl ein: ");
+                double hubWert = hub(hubraumWert, bohrungWert, zylinder);
+                console::printWithPrecision("Der Hub betraegt", hubWert, "mm");
+                break;
+            }
+            case 7:
+                keepRunning = false;
+                break;
             default:
+                std::cout << "Ungueltige Auswahl!\n";
                 break;
             }
-            break;
-        case 3:
-            cout << "Zurück zum Hauptmenu.\n";
-            return;
-        default:
-            cout << "Ungueltige Auswahl!\n";
+        } catch (const std::invalid_argument& error) {
+            std::cout << "Fehler: " << error.what() << "\n";
         }
-
-        cout << "\n";
     }
-}    
+}
